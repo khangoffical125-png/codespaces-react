@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ministry of Foreign Affairs - Verification Portal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --mofa-green: #0a5429;
+    --mofa-dark: #073d1e;
+    --mofa-accent: #147a3f;
+    --bg-light: #f3f6f4;
+    --text-dark: #1f2937;
+    --border-gray: #d1d5db;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-light);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .hidden { display: none !important; }
+
+  /* Top Public Header */
+  header.mofa-header {
+    background: linear-gradient(135deg, var(--mofa-dark), var(--mofa-green));
+    color: #fff;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .header-brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .header-crest {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: #fff; padding: 4px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .header-title h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.3px; }
+  .header-title p { font-size: 11px; opacity: 0.88; }
+  .menu-btn {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #fff; border-radius: 8px;
+    width: 38px; height: 38px;
+    font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Drawer Navigation */
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    z-index: 90;
+  }
+  .nav-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: 270px; background: var(--mofa-dark); color: #fff;
+    z-index: 100; padding: 20px 16px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: -4px 0 20px rgba(0,0,0,0.3);
+  }
+  .drawer-links { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+  .drawer-link {
+    background: transparent; border: none; color: #e5e7eb;
+    text-align: left; padding: 11px 14px; border-radius: 8px;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .drawer-link:hover, .drawer-link.active {
+    background: rgba(255,255,255,0.14); color: #fff;
+  }
+  .staff-trigger {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: #d1fae5; padding: 10px 12px; border-radius: 8px;
+    font-size: 13px; cursor: pointer; text-align: center;
+  }
+
+  /* Main Public Containers */
+  main { flex: 1; padding: 18px 14px 40px; max-width: 980px; width: 100%; margin: 0 auto; }
+  .breadcrumb { font-size: 12px; color: #4b5563; margin-bottom: 14px; }
+  .card-panel {
+    background: #fff; border-radius: 12px; padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    border: 1px solid #e5e7eb; margin-bottom: 18px;
+  }
+  .hero-banner {
+    background: linear-gradient(135deg, #0a5429, #136f3a);
+    color: #fff; border-radius: 14px; padding: 24px 20px;
+    margin-bottom: 18px;
+  }
+  .hero-banner h2 { font-size: 20px; margin-bottom: 6px; }
+  .hero-banner p { font-size: 13px; opacity: 0.92; line-height: 1.5; }
+  .btn-primary {
+    background: var(--mofa-green); color: #fff; border: none;
+    padding: 11px 18px; border-radius: 8px; font-weight: 600;
+    font-size: 14px; cursor: pointer; display: inline-flex;
+    align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--mofa-dark); }
+  .btn-secondary {
+    background: #fff; color: var(--text-dark); border: 1px solid #cbd5e1;
+    padding: 10px 14px; border-radius: 8px; font-weight: 600;
+    font-size: 13px; cursor: pointer; display: inline-flex;
+    align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-secondary:hover { background: #f8fafc; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+  .form-control {
+    width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1;
+    border-radius: 8px; font-size: 14px; font-family: inherit;
+  }
+  .form-control:focus { outline: none; border-color: var(--mofa-green); box-shadow: 0 0 0 3px rgba(10,84,41,0.12); }
+
+  /* Verification Result Banner */
+  .match-banner {
+    background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46;
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .error-banner {
+    background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b;
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;
+  }
+  .result-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px; margin-top: 12px;
+  }
+  .result-item {
+    background: #f9fafb; border: 1px solid #e5e7eb;
+    padding: 10px 12px; border-radius: 8px;
+  }
+  .result-item span { display: block; font-size: 11px; color: #6b7280; text-transform: uppercase; }
+  .result-item strong { font-size: 14px; color: #111827; margin-top: 2px; display: block; }
+
+  /* =========================================================
+     EXACT CUT-OUT CERTIFICATE STYLES (APOSTILLE & GENERAL)
+     ========================================================= */
+  .cutout-wrapper {
+    background: #fff;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: auto;
+  }
+  .cutout-sheet {
+    width: 365px;
+    background: #ffffff;
+    padding: 8px 6px;
+    color: #000000;
+    font-family: "Times New Roman", Times, Georgia, serif;
+    user-select: none;
+  }
+  .cut-line-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #4b5563;
+    margin: 2px 0;
+  }
+  .cut-line-dash {
+    flex: 1;
+    border-bottom: 1px dashed #9ca3af;
+    margin: 0 5px;
+  }
+
+  /* Apostille Rosette Border Frame */
+  .apo-outer-frame {
+    border: 1px solid #222;
+    padding: 2px;
+    background: #fff;
+    position: relative;
+  }
+  .apo-border-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .apo-rosette-top, .apo-rosette-bottom {
+    height: 18px;
+    background-repeat: repeat-x;
+    background-position: center;
+    background-size: 22px 16px;
+  }
+  .apo-rosette-left, .apo-rosette-right {
+    width: 18px;
+    background-repeat: repeat-y;
+    background-position: center;
+    background-size: 16px 22px;
+  }
+  .apo-inner-box {
+    border: 1px solid #1f2937;
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+  }
+  .watermark-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3px 2px;
+    z-index: 1;
+  }
+  .wm-line {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 7.4px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    color: rgba(156, 163, 175, 0.34);
+    white-space: nowrap;
+    line-height: 1.28;
+  }
+  .apo-content {
+    position: relative;
+    z-index: 2;
+  }
+  .apo-title-block {
+    text-align: center;
+    border-bottom: 1px solid #374151;
+    padding: 5px 4px 3px;
+  }
+  .apo-title-main {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    line-height: 1.1;
+  }
+  .apo-title-sub {
+    font-size: 8.8px;
+    margin-top: 2px;
+    border-top: 1px solid #4b5563;
+    padding-top: 2px;
+  }
+  .apo-row {
+    border-bottom: 1px solid #374151;
+    padding: 3px 6px 4px;
+    font-size: 9.5px;
+    line-height: 1.25;
+  }
+  .apo-split-row {
+    display: flex;
+    border-bottom: 1px solid #374151;
+  }
+  .apo-split-left {
+    width: 40%;
+    border-right: 1px solid #374151;
+    padding: 3px 6px 4px;
+    font-size: 9.5px;
+  }
+  .apo-split-right {
+    width: 60%;
+    padding: 3px 6px 4px;
+    font-size: 9.5px;
+  }
+  .apo-val {
+    font-weight: 700;
+    padding-left: 11px;
+    margin-top: 1px;
+    font-size: 9.8px;
+  }
+  .apo-certified-bar {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2.5px 4px;
+    border-bottom: 1px solid #374151;
+  }
+  .apo-inline-row {
+    display: flex;
+    align-items: baseline;
+    border-bottom: 1px solid #374151;
+    padding: 2.5px 6px;
+    font-size: 9.5px;
+  }
+  .apo-inline-label {
+    width: 38px;
+    flex-shrink: 0;
+  }
+  .apo-inline-val {
+    font-weight: 700;
+    font-size: 9.8px;
+  }
+  .apo-bottom-grid {
+    display: grid;
+    grid-template-columns: 34% 32% 34%;
+    border-bottom: 1px solid #374151;
+    min-height: 82px;
+  }
+  .apo-cell-left {
+    border-right: 1px solid #374151;
+    padding: 4px 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 8.8px;
+  }
+  .apo-cell-qr {
+    border-right: 1px solid #374151;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    background: rgba(255,255,255,0.88);
+  }
+  .apo-cell-sig {
+    padding: 4px 4px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: center;
+  }
+  .sig-box {
+    width: 96px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sig-box img, .sig-box svg {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .sig-officer-name {
+    font-size: 7.4px;
+    color: #111827;
+    border-top: 0.5px solid #9ca3af;
+    padding-top: 2px;
+    width: 92%;
+  }
+  .apo-footer-note {
+    padding: 4px 6px 5px;
+    text-align: center;
+    font-size: 7.1px;
+    line-height: 1.25;
+    color: #111827;
+  }
+
+  /* General Attestation Layout */
+  .gen-frame {
+    border: 1px solid #374151;
+    padding: 4px;
+    background: #fff;
+    position: relative;
+  }
+  .gen-banner {
+    background: #0f0f0f;
+    color: #ffffff;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    padding: 6px 4px;
+  }
+  .gen-body-wrap {
+    display: flex;
+    position: relative;
+  }
+  .gen-side-text {
+    writing-mode: vertical-rl;
+    font-family: Arial, sans-serif;
+    font-size: 6.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #4b5563;
+    padding: 4px 2px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+  .gen-grid-box {
+    flex: 1;
+    border: 1px solid #374151;
+    position: relative;
+    overflow: hidden;
+  }
+  .gen-wave-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.22;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .gen-content { position: relative; z-index: 2; }
+  .gen-top-3col {
+    display: grid;
+    grid-template-columns: 34% 40% 26%;
+    border-bottom: 1px solid #374151;
+    font-size: 8.8px;
+  }
+  .gen-top-3col > div { padding: 4px 5px; }
+  .gen-top-3col > div:not(:last-child) { border-right: 1px solid #374151; }
+  .gen-mid-split {
+    display: grid;
+    grid-template-columns: 64% 36%;
+    border-bottom: 1px solid #374151;
+  }
+  .gen-mid-left > div {
+    padding: 6px 6px;
+    font-size: 9px;
+  }
+  .gen-mid-left > div:first-child { border-bottom: 1px solid #374151; }
+  .gen-mid-qr {
+    border-left: 1px solid #374151;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    background: rgba(255,255,255,0.85);
+  }
+  .gen-bottom-2col {
+    display: grid;
+    grid-template-columns: 50% 50%;
+    border-bottom: 1px solid #374151;
+    min-height: 70px;
+  }
+  .gen-bottom-2col > div:first-child {
+    border-right: 1px solid #374151;
+    padding: 4px 6px;
+    text-align: center;
+    font-size: 7.4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .gen-bottom-2col > div:last-child {
+    padding: 4px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .gen-bottom-wm {
+    font-family: Arial, sans-serif;
+    font-size: 6.5px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #4b5563;
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 14px 1px;
+  }
+
+  /* Applicant Instructions Card */
+  .instructions-box {
+    width: 365px;
+    border: 1px solid #9ca3af;
+    background: #fafafa;
+    padding: 10px 14px;
+    margin-top: 12px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 9.5px;
+    line-height: 1.4;
+    color: #111827;
+  }
+  .instructions-box h4 {
+    font-size: 10.5px;
+    margin-bottom: 6px;
+  }
+  .instructions-box ol {
+    padding-left: 16px;
+  }
+  .instructions-box li {
+    margin-bottom: 4px;
+  }
+
+  /* Admin Tabs & Grid */
+  .admin-bar {
+    background: #0f172a; color: #fff; padding: 12px 16px;
+    border-radius: 10px; margin-bottom: 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .tab-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-pill {
+    background: rgba(255,255,255,0.12); color: #e2e8f0; border: none;
+    padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .tab-pill.active { background: #10b981; color: #064e3b; }
+  .studio-grid {
+    display: grid; grid-template-columns: 1fr 400px; gap: 18px;
+  }
+  @media (max-width: 860px) {
+    .studio-grid { grid-template-columns: 1fr; }
+  }
+  .action-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .ledger-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ledger-table th, .ledger-table td {
+    padding: 10px 8px; border-bottom: 1px solid #e5e7eb; text-align: left;
+  }
+  .ledger-table th { background: #f8fafc; font-weight: 700; color: #374151; }
+  .badge {
+    display: inline-block; padding: 3px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+  }
+  .badge-apo { background: #dcfce7; color: #166534; }
+  .badge-gen { background: #e0e7ff; color: #1e40af; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+    z-index: 120; display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-card {
+    background: #fff; border-radius: 12px; max-width: 680px; width: 100%;
+    max-height: 90vh; overflow-y: auto; padding: 20px;
+  }
+
+  /* Print Rules */
+  @media print {
+    body * { visibility: hidden !important; }
+    #printableCutoutArea, #printableCutoutArea * { visibility: visible !important; }
+    #printableCutoutArea {
+      position: fixed;
+      left: 50%;
+      top: 10mm;
+      transform: translateX(-50%);
+      background: #fff !important;
+      padding: 0 !important;
+      border: none !important;
+    }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- TOP PUBLIC HEADER -->
+  <header class="mofa-header no-print">
+    <div class="header-brand" onclick="navigatePublic('home')">
+      <div class="header-crest">
+        <!-- State Emblem SVG -->
+        <svg viewBox="0 0 64 64" width="32" height="32" fill="#0a5429">
+          <path d="M35 6a11 11 0 1 0 9 17 9 9 0 1 1-9-17z"/>
+          <polygon points="39,9 40.5,13 44.5,13 41.2,15.4 42.5,19.2 39,16.8 35.5,19.2 36.8,15.4 33.5,13 37.5,13"/>
+          <path d="M20 24h24v16c0 8-12 14-12 14s-12-6-12-14V24z" fill="none" stroke="#0a5429" stroke-width="2.5"/>
+          <line x1="32" y1="24" x2="32" y2="53" stroke="#0a5429" stroke-width="2"/>
+          <line x1="20" y1="36" x2="44" y2="36" stroke="#0a5429" stroke-width="2"/>
+          <path d="M14 26c-4 10 1 24 14 31M50 26c4 10-1 24-14 31" fill="none" stroke="#0a5429" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="header-title">
+        <h1>Ministry of Foreign Affairs</h1>
+        <p>Government of Pakistan • Apostille &amp; e-Attestation Verification</p>
+      </div>
+    </div>
+    <button class="menu-btn" onclick="toggleDrawer(true)" aria-label="Open menu">&#9776;</button>
+  </header>
+
+  <!-- SLIDE-OUT NAVIGATION DRAWER -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden no-print" onclick="toggleDrawer(false)"></div>
+  <aside id="navDrawer" class="nav-drawer hidden no-print">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:12px;">
+        <strong style="font-size:15px;">MOFA Verification Menu</strong>
+        <button onclick="toggleDrawer(false)" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">&times;</button>
+      </div>
+      <div class="drawer-links">
+        <button class="drawer-link" onclick="navigatePublic('home')">&#127968; Home</button>
+        <button class="drawer-link" onclick="navigatePublic('verify-apo')">&#9989; Verify Apostille</button>
+        <button class="drawer-link" onclick="navigatePublic('verify-gen')">&#128196; Verify General Attestation</button>
+        <button class="drawer-link" onclick="navigatePublic('sops')">&#128203; SOPs &amp; Checklists</button>
+        <button class="drawer-link" onclick="navigatePublic('countries')">&#127760; Hague Convention Countries</button>
+      </div>
+    </div>
+    <button class="staff-trigger" onclick="openStaffLogin()">&#128274; Staff Portal</button>
+  </aside>
+
+  <main>
+    <!-- =========================================================
+         PUBLIC VIEW 1: HOME
+         ========================================================= -->
+    <section id="view-home">
+      <div class="hero-banner">
+        <h2>Official Document Verification Portal</h2>
+        <p>Verify Pakistani e-Apostille certificates and General Attestation endorsements issued by the Ministry of Foreign Affairs (MOFA) by scanning the certificate QR code or entering the reference number below.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
+          <button class="btn-secondary" onclick="navigatePublic('verify-apo')">Verify Apostille Certificate</button>
+          <button class="btn-secondary" onclick="navigatePublic('verify-gen')">Verify General Attestation</button>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <h3 style="font-size:16px;margin-bottom:8px;color:var(--mofa-dark);">Quick Verification Lookup</h3>
+        <p style="font-size:13px;color:#4b5563;margin-bottom:14px;">Select the certificate category and enter the exact certificate number and issue date.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+          <div class="form-group">
+            <label>Certificate Type</label>
+            <select id="homeLookupType" class="form-control">
+              <option value="APOSTILLE">Apostille Certificate</option>
+              <option value="GENERAL">General Attestation</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Certificate / Reference Number</label>
+            <input type="text" id="homeLookupNo" class="form-control" placeholder="e.g. APO-LEKS-MHNJ-TSUO" />
+          </div>
+          <div class="form-group">
+            <label>Date of Issue</label>
+            <input type="date" id="homeLookupDate" class="form-control" />
+          </div>
+        </div>
+        <button class="btn-primary" onclick="runLookup('homeLookupType','homeLookupNo','homeLookupDate')">Verify Record Now</button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PUBLIC VIEW 2: VERIFY BY NUMBER (APOSTILLE OR GENERAL)
+         ========================================================= -->
+    <section id="view-verify-form" class="hidden">
+      <div class="breadcrumb" id="verifyFormBreadcrumb">Home / Verify Apostille</div>
+      <div class="card-panel">
+        <h2 id="verifyFormHeading" style="font-size:18px;color:var(--mofa-dark);margin-bottom:6px;">Verify Apostille Certificate</h2>
+        <p style="font-size:13px;color:#4b5563;margin-bottom:16px;">Enter the 15-character reference code printed on Section 8 (Apostille) or Section 5 (General Attestation) along with the exact date of issue.</p>
+        <input type="hidden" id="verifyFormType" value="APOSTILLE" />
+        <div class="form-group">
+          <label id="verifyFormLabel">Apostille Number</label>
+          <input type="text" id="verifyFormNo" class="form-control" placeholder="APO-LEKS-MHNJ-TSUO" />
+        </div>
+        <div class="form-group">
+          <label>Date of Issue</label>
+          <input type="date" id="verifyFormDate" class="form-control" />
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn-primary" onclick="runLookup('verifyFormType','verifyFormNo','verifyFormDate')">Verify Certificate</button>
+          <button class="btn-secondary" onclick="navigatePublic('home')">Back to Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PUBLIC VIEW 3: CERTIFICATE RESULT (QR SCAN & LOOKUP TARGET)
+         ========================================================= -->
+    <section id="view-result" class="hidden">
+      <div class="breadcrumb" id="resultBreadcrumb">Home / Verify Apostille / Result</div>
+
+      <div id="resultFoundBox">
+        <div class="match-banner">
+          <div style="font-size:24px;">&#9989;</div>
+          <div>
+            <strong style="font-size:15px;display:block;">Matching Record Found</strong>
+            <span style="font-size:12.5px;">This certificate is valid and verified in the Ministry of Foreign Affairs electronic registry.</span>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb;padding-bottom:12px;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <div>
+              <span id="resBadge" class="badge badge-apo">APOSTILLE CERTIFICATE</span>
+              <h3 id="resRefHeading" style="font-size:18px;margin-top:4px;color:#111827;">APO-LEKS-MHNJ-TSUO</h3>
+            </div>
+            <button class="btn-primary" onclick="openAttachedDocModal()">&#128196; View Original Document Attached</button>
+          </div>
+
+          <div class="result-grid" id="resultMetadataGrid"></div>
+        </div>
+      </div>
+
+      <div id="resultNotFoundBox" class="hidden">
+        <div class="error-banner">
+          <strong style="font-size:15px;display:block;margin-bottom:4px;">&#10060; No Matching Record Found</strong>
+          <p style="font-size:13px;">Please verify that the certificate number and exact date of issue match the printed certificate.</p>
+        </div>
+        <button class="btn-primary" onclick="navigatePublic('verify-apo')">Try Another Search</button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PUBLIC VIEW 4: SOPS & COUNTRIES INFO
+         ========================================================= -->
+    <section id="view-info" class="hidden">
+      <div class="breadcrumb" id="infoBreadcrumb">Home / SOPs &amp; Checklists</div>
+      <div class="card-panel" id="infoContentBox"></div>
+    </section>
+
+    <!-- =========================================================
+         STAFF PORTAL (PASSWORD PROTECTED: Pakistan2288)
+         ========================================================= -->
+    <section id="view-admin" class="hidden">
+      <div class="admin-bar no-print">
+        <div>
+          <strong style="font-size:15px;">MOFA Staff Admin Portal</strong>
+          <div style="font-size:11.5px;opacity:0.85;">Certificate Studio &amp; Issuance Ledger</div>
+        </div>
+        <div class="tab-pills">
+          <button id="tabBtnStudio" class="tab-pill active" onclick="switchAdminTab('studio')">Creator Studio</button>
+          <button id="tabBtnLedger" class="tab-pill" onclick="switchAdminTab('ledger')">Issuance Ledger</button>
+          <button class="tab-pill" style="background:#ef4444;color:#fff;" onclick="logoutAdmin()">Exit Staff Mode</button>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 1: CREATOR STUDIO -->
+      <div id="admin-tab-studio" class="studio-grid">
+        <!-- Left Form Panel -->
+        <div class="card-panel no-print">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h3 style="font-size:16px;color:var(--mofa-dark);">Certificate Configuration</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="applyPreset('APO_NPB')">Preset: Apostille NPB</button>
+              <button class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="applyPreset('APO_KPK')">Preset: Apostille KPK</button>
+              <button class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="applyPreset('GEN_ISB')">Preset: Gen. Attestation</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Certificate Type</label>
+            <select id="inType" class="form-control" onchange="syncPreview()">
+              <option value="APOSTILLE">APOSTILLE (Hague Convention Cut-Out)</option>
+              <option value="GENERAL">GENERAL ATTESTATION (Cut-Out)</option>
+            </select>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-group">
+              <label>1. Country</label>
+              <input type="text" id="inCountry" class="form-control" value="Pakistan" oninput="syncPreview()" />
+            </div>
+            <div class="form-group">
+              <label>This Public Document</label>
+              <input type="text" id="inDocType" class="form-control" value="Personal Document" oninput="syncPreview()" />
+            </div>
+          </div>
+
+          <div id="apostilleOnlyFields">
+            <div class="form-group">
+              <label>2. Has been signed by</label>
+              <input type="text" id="inSignedBy" class="form-control" value="NA" oninput="syncPreview()" />
+            </div>
+            <div class="form-group">
+              <label>3. Acting in the capacity of</label>
+              <input type="text" id="inCapacity" class="form-control" value="Director" oninput="syncPreview()" />
+            </div>
+            <div class="form-group">
+              <label>4. Bears the seal/stamp of</label>
+              <input type="text" id="inAuthority" class="form-control" value="National Police Bureau" oninput="syncPreview()" />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-group">
+              <label>Place (at)</label>
+              <input type="text" id="inPlace" class="form-control" value="Islamabad, Pakistan" oninput="syncPreview()" />
+            </div>
+            <div class="form-group">
+              <label>Issue Date (ISO YYYY-MM-DD)</label>
+              <input type="date" id="inIsoDate" class="form-control" value="2026-12-03" oninput="syncPreview()" />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-group">
+              <label>By Authority</label>
+              <input type="text" id="inBy" class="form-control" value="Ministry of Foreign Affairs" oninput="syncPreview()" />
+            </div>
+            <div class="form-group">
+              <label>Certificate Number (No.)</label>
+              <input type="text" id="inRefNo" class="form-control" value="APO-LEKS-MHNJ-TSUO" oninput="syncPreview()" />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-group">
+              <label>Matching Document No. (Instructions)</label>
+              <input type="text" id="inDocNo" class="form-control" value="1563959" oninput="syncPreview()" />
+            </div>
+            <div class="form-group">
+              <label>Applicant Name (Ledger)</label>
+              <input type="text" id="inApplicant" class="form-control" value="Nasir Fareed" oninput="syncPreview()" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Attesting Officer Name &amp; Signature Preset</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+              <input type="text" id="inOfficer" class="form-control" style="flex:1;min-width:180px;" value="Muhammad Junaid Khalid" oninput="syncPreview()" />
+              <button type="button" class="btn-secondary" style="font-size:12px;" onclick="setSigPreset('JUNAID')">Sig: Junaid</button>
+              <button type="button" class="btn-secondary" style="font-size:12px;" onclick="setSigPreset('AFFAN')">Sig: Affan</button>
+            </div>
+            <input type="file" id="inSigUpload" accept="image/*" class="form-control" style="font-size:12px;" onchange="handleSigUpload(event)" />
+          </div>
+
+          <div class="form-group">
+            <label>Attach Supporting Original Document (PDF or Image for QR Viewer)</label>
+            <input type="file" id="inDocUpload" accept="application/pdf,image/*" class="form-control" style="font-size:12px;" onchange="handleDocUpload(event)" />
+            <small id="docUploadStatus" style="color:#065f46;font-size:11.5px;display:block;margin-top:4px;">Default sample scanned document active (or upload your own file above).</small>
+          </div>
+        </div>
+
+        <!-- Right Live Cut-Out Preview & Actions -->
+        <div>
+          <div class="action-stack no-print">
+            <button class="btn-primary" onclick="window.print()">&#128424; Print Cut-Out</button>
+            <button class="btn-primary" style="background:#d97706;" onclick="saveCurrentRecord()">&#128190; Save Record to Ledger</button>
+            <button class="btn-primary" style="background:#0f172a;" onclick="downloadStandaloneVerificationPage()">&#128196; Download Certificate Page (.HTML)</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn-secondary" onclick="downloadCutoutHtml()">&#9986; Cut-Out (.HTML)</button>
+              <button class="btn-secondary" onclick="downloadCutoutPng()">&#128444; Cut-Out (.PNG)</button>
+            </div>
+            <button class="btn-secondary" onclick="copyQrLink()">&#128279; Copy QR Verification Link</button>
+          </div>
+
+          <div class="cutout-wrapper" id="printableCutoutArea">
+            <div id="cutoutRenderTarget"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 2: ISSUANCE LEDGER & HOSTING -->
+      <div id="admin-tab-ledger" class="hidden">
+        <div class="card-panel">
+          <h3 style="font-size:16px;color:var(--mofa-dark);margin-bottom:6px;">Public Verification Domain &amp; Full Portal Export</h3>
+          <p style="font-size:13px;color:#4b5563;margin-bottom:12px;">Set your live hosted URL (e.g. your Tiiny Host or Netlify link) so all printed QR codes encode that domain, then export <strong>index.html</strong> to upload online.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input type="text" id="inBaseUrl" class="form-control" style="flex:1;min-width:240px;" value="https://verify.appostail.attestation.mofa.gov.pk" onchange="saveBaseUrl()" />
+            <button class="btn-primary" onclick="exportFullHostedPortal()">&#127760; Export Full Hosted Portal (index.html)</button>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h3 style="font-size:16px;color:var(--mofa-dark);">Saved Certificate Records</h3>
+            <input type="text" id="ledgerSearch" class="form-control" style="max-width:240px;" placeholder="Search ref no or applicant..." oninput="renderLedger()" />
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Ref Number</th>
+                  <th>Type</th>
+                  <th>Issue Date</th>
+                  <th>Applicant</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ATTACHED DOCUMENT VIEWER MODAL -->
+  <div id="docModal" class="modal-overlay hidden no-print" onclick="if(event.target===this) closeDocModal()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb;padding-bottom:10px;margin-bottom:14px;">
+        <strong style="font-size:16px;color:var(--mofa-dark);">Original Document Attached</strong>
+        <button onclick="closeDocModal()" style="background:none;border:none;font-size:22px;cursor:pointer;">&times;</button>
+      </div>
+      <div id="docViewerContainer" style="min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+        <a id="docDownloadAnchor" class="btn-primary" download="Verified_Document.pdf">Download Attached Document</a>
+        <button class="btn-secondary" onclick="closeDocModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const ADMIN_PASS = "Pakistan2288";
+  const STORAGE_KEY_RECORDS = "mofa_portal_records_v4";
+  const STORAGE_KEY_BASEURL = "mofa_portal_baseurl_v4";
+
+  // SVG Data URIs for Exact 8-Petal Floral Rosette Border & Guilloche Waves
+  const ROSETTE_H_SVG = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='16' viewBox='0 0 22 16'><g fill='%23111827'><circle cx='8' cy='8' r='1.3'/><ellipse cx='8' cy='4' rx='1' ry='2.3'/><ellipse cx='8' cy='12' rx='1' ry='2.3'/><ellipse cx='4' cy='8' rx='2.3' ry='1'/><ellipse cx='12' cy='8' rx='2.3' ry='1'/><ellipse cx='5.2' cy='5.2' rx='1.8' ry='0.9' transform='rotate(45 5.2 5.2)'/><ellipse cx='10.8' cy='10.8' rx='1.8' ry='0.9' transform='rotate(45 10.8 10.8)'/><ellipse cx='10.8' cy='5.2' rx='1.8' ry='0.9' transform='rotate(-45 10.8 5.2)'/><ellipse cx='5.2' cy='10.8' rx='1.8' ry='0.9' transform='rotate(-45 5.2 10.8)'/><circle cx='17.5' cy='6' r='0.9'/><circle cx='17.5' cy='10' r='0.9'/><circle cx='15.6' cy='8' r='0.9'/><circle cx='19.4' cy='8' r='0.9'/></g></svg>")`;
+  const ROSETTE_V_SVG = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='22' viewBox='0 0 16 22'><g fill='%23111827'><circle cx='8' cy='8' r='1.3'/><ellipse cx='8' cy='4' rx='1' ry='2.3'/><ellipse cx='8' cy='12' rx='1' ry='2.3'/><ellipse cx='4' cy='8' rx='2.3' ry='1'/><ellipse cx='12' cy='8' rx='2.3' ry='1'/><ellipse cx='5.2' cy='5.2' rx='1.8' ry='0.9' transform='rotate(45 5.2 5.2)'/><ellipse cx='10.8' cy='10.8' rx='1.8' ry='0.9' transform='rotate(45 10.8 10.8)'/><ellipse cx='10.8' cy='5.2' rx='1.8' ry='0.9' transform='rotate(-45 10.8 5.2)'/><ellipse cx='5.2' cy='10.8' rx='1.8' ry='0.9' transform='rotate(-45 5.2 10.8)'/><circle cx='8' cy='15.6' r='0.9'/><circle cx='8' cy='19.4' r='0.9'/><circle cx='6' cy='17.5' r='0.9'/><circle cx='10' cy='17.5' r='0.9'/></g></svg>")`;
+
+  // Exact Royal Blue Signature Vectors
+  const SIG_JUNAID_SVG = `<svg viewBox="0 0 180 70" width="96" height="42" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16,44 C10,43 10,33 18,33 C25,33 25,42 18,43 L86,43 C88,30 89,14 91,11 C92,16 91,34 91,48 C91,44 96,42 104,42 L134,42 L134,26 L135,42 L152,42 L152,29 L153,42 L162,42 L162,25 L163,43" fill="none" stroke="#1d4ed8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+
+  const SIG_AFFAN_SVG = `<svg viewBox="0 0 180 70" width="96" height="42" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20,42 C36,40 58,39 76,39 C78,25 81,14 83,12 C84,22 81,44 80,56 C82,46 92,36 102,32 C104,36 102,42 106,41 C112,39 116,28 119,25 C120,31 118,41 122,40 C128,39 144,36 158,36" fill="none" stroke="#1d4ed8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+
+  let currentSigMode = "JUNAID";
+  let customSigDataUrl = "";
+  let currentUploadedDoc = null; // { name, type, dataUrl }
+  let activeViewedRecord = null;
+
+  const DEFAULT_RECORDS = [
+    {
+      refNo: "APO-LEKS-MHNJ-TSUO",
+      type: "APOSTILLE",
+      country: "Pakistan",
+      docType: "Personal Document",
+      signedBy: "NA",
+      capacity: "Director",
+      authority: "National Police Bureau",
+      place: "Islamabad, Pakistan",
+      isoDate: "2026-12-03",
+      by: "Ministry of Foreign Affairs",
+      docNo: "1563959",
+      applicant: "Nasir Fareed",
+      officer: "Muhammad Junaid Khalid",
+      sigMode: "JUNAID",
+      customSig: "",
+      attachedDoc: null
+    },
+    {
+      refNo: "APO-LEKS-MHNJ-TSRT",
+      type: "APOSTILLE",
+      country: "Pakistan",
+      docType: "Personal Document",
+      signedBy: "NA",
+      capacity: "Incharge Police Sahulat Markaz (PSM) CCP, Peshawar",
+      authority: "KPK Police",
+      place: "Islamabad, Pakistan",
+      isoDate: "2026-11-26",
+      by: "Ministry of Foreign Affairs",
+      docNo: "1463879",
+      applicant: "Applicant Record",
+      officer: "Muhammad Junaid Khalid",
+      sigMode: "JUNAID",
+      customSig: "",
+      attachedDoc: null
+    },
+    {
+      refNo: "GEN-WHUC-UVIB-DTUZ",
+      type: "GENERAL",
+      country: "Pakistan",
+      docType: "Personal Document",
+      signedBy: "NA",
+      capacity: "Section Officer",
+      authority: "Ministry of Foreign Affairs",
+      place: "Islamabad",
+      isoDate: "2026-10-30",
+      by: "Ministry of Foreign Affairs",
+      docNo: "1409833",
+      applicant: "General Applicant",
+      officer: "Muhammad Junaid Khalid",
+      sigMode: "JUNAID",
+      customSig: "",
+      attachedDoc: null
+    }
+  ];
+
+  // Allow baked records when exported as standalone index.html
+  const BAKED_RECORDS = window.__BAKED_RECORDS__ || null;
+  const BAKED_BASEURL = window.__BAKED_BASEURL__ || null;
+
+  function getRecords() {
+    if (BAKED_RECORDS) return BAKED_RECORDS;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_RECORDS);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return DEFAULT_RECORDS;
+  }
+
+  function saveRecords(list) {
+    try { localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function getBaseUrl() {
+    if (BAKED_BASEURL) return BAKED_BASEURL;
+    return localStorage.getItem(STORAGE_KEY_BASEURL) || "https://verify.appostail.attestation.mofa.gov.pk";
+  }
+
+  function saveBaseUrl() {
+    const val = document.getElementById("inBaseUrl").value.trim().replace(/\/+$/, "");
+    localStorage.setItem(STORAGE_KEY_BASEURL, val);
+    syncPreview();
+  }
+
+  // Date Helpers
+  function formatOrdinalDate(iso) {
+    if (!iso) return "";
+    const [y, m, d] = iso.split("-").map(Number);
+    const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const suf = (d % 10 === 1 && d !== 11) ? "st" : (d % 10 === 2 && d !== 12) ? "nd" : (d % 10 === 3 && d !== 13) ? "rd" : "th";
+    return `${d}${suf} of ${months[m - 1]} ${y}`;
+  }
+
+  function formatShortDate(iso) {
+    if (!iso) return "";
+    const [y, m, d] = iso.split("-").map(Number);
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return `${String(d).padStart(2, "0")} ${months[m - 1]} ${y}`;
+  }
+
+  function buildQrUrl(rec) {
+    const base = getBaseUrl().replace(/\/+$/, "");
+    const params = new URLSearchParams({
+      no: rec.refNo,
+      date: rec.isoDate,
+      type: rec.type
+    });
+    return `${base}/#verify?${params.toString()}`;
+  }
+
+  // Navigation & Drawer
+  function toggleDrawer(open) {
+    document.getElementById("drawerBackdrop").classList.toggle("hidden", !open);
+    document.getElementById("navDrawer").classList.toggle("hidden", !open);
+  }
+
+  function hideAllViews() {
+    ["view-home","view-verify-form","view-result","view-info","view-admin"].forEach(id => {
+      document.getElementById(id).classList.add("hidden");
+    });
+  }
+
+  function navigatePublic(route) {
+    toggleDrawer(false);
+    hideAllViews();
+    if (route === "home") {
+      document.getElementById("view-home").classList.remove("hidden");
+    } else if (route === "verify-apo" || route === "verify-gen") {
+      const isApo = route === "verify-apo";
+      document.getElementById("verifyFormType").value = isApo ? "APOSTILLE" : "GENERAL";
+      document.getElementById("verifyFormBreadcrumb").textContent = isApo ? "Home / Verify Apostille" : "Home / Verify General Attestation";
+      document.getElementById("verifyFormHeading").textContent = isApo ? "Verify Apostille Certificate" : "Verify General Attestation";
+      document.getElementById("verifyFormLabel").textContent = isApo ? "Apostille Number" : "General Attestation Number";
+      document.getElementById("verifyFormNo").placeholder = isApo ? "APO-LEKS-MHNJ-TSUO" : "GEN-WHUC-UVIB-DTUZ";
+      document.getElementById("view-verify-form").classList.remove("hidden");
+    } else if (route === "sops") {
+      document.getElementById("infoBreadcrumb").textContent = "Home / SOPs & Checklists";
+      document.getElementById("infoContentBox").innerHTML = `
+        <h3 style="color:var(--mofa-dark);margin-bottom:8px;">MOFA Verification &amp; Legalization Checklist</h3>
+        <ul style="padding-left:18px;font-size:13.5px;line-height:1.7;color:#374151;">
+          <li><strong>Educational Documents:</strong> Prior verification from HEC (degrees/transcripts) or IBCC (Matric/Inter) is mandatory.</li>
+          <li><strong>Civil &amp; Personal Documents:</strong> NADRA computerized certificates (Birth, Marriage, FRC, Death) or Police Character Certificates verified by the issuing department.</li>
+          <li><strong>e-Apostille Cut-Out:</strong> Print on clean A4 white paper, cut neatly along the dotted scissor guides, and attach securely to the original document.</li>
+        </ul>`;
+      document.getElementById("view-info").classList.remove("hidden");
+    } else if (route === "countries") {
+      document.getElementById("infoBreadcrumb").textContent = "Home / Hague Convention Countries";
+      document.getElementById("infoContentBox").innerHTML = `
+        <h3 style="color:var(--mofa-dark);margin-bottom:8px;">Apostille vs. General Attestation Destinations</h3>
+        <p style="font-size:13.5px;line-height:1.6;color:#374151;margin-bottom:10px;"><strong>Apostille Accepted Countries:</strong> United Kingdom, United States, Italy, Spain, Saudi Arabia, Oman, Bahrain, Turkey, France, and other Hague Convention states accepting Pakistan's accession.</p>
+        <p style="font-size:13.5px;line-height:1.6;color:#374151;"><strong>General Attestation Required:</strong> UAE, Qatar, Kuwait, and countries requiring consular embassy legalization after MOFA endorsement.</p>`;
+      document.getElementById("view-info").classList.remove("hidden");
+    }
+  }
+
+  function runLookup(typeId, noId, dateId) {
+    const type = document.getElementById(typeId).value;
+    const no = document.getElementById(noId).value.trim().toUpperCase();
+    const date = document.getElementById(dateId).value;
+    showVerificationResult(no, date, type);
+  }
+
+  function showVerificationResult(no, date, typeHint) {
+    hideAllViews();
+    document.getElementById("view-result").classList.remove("hidden");
+    const records = getRecords();
+    const match = records.find(r =>
+      r.refNo.toUpperCase() === (no || "").toUpperCase() &&
+      (!date || r.isoDate === date)
+    );
+
+    const foundBox = document.getElementById("resultFoundBox");
+    const notFoundBox = document.getElementById("resultNotFoundBox");
+
+    if (!match) {
+      activeViewedRecord = null;
+      foundBox.classList.add("hidden");
+      notFoundBox.classList.remove("hidden");
+      document.getElementById("resultBreadcrumb").textContent = "Home / Verification / Record Not Found";
+      return;
+    }
+
+    activeViewedRecord = match;
+    foundBox.classList.remove("hidden");
+    notFoundBox.classList.add("hidden");
+
+    const isApo = match.type === "APOSTILLE";
+    document.getElementById("resultBreadcrumb").textContent = isApo
+      ? "Home / Verify Apostille / Result"
+      : "Home / Verify General Attestation / Result";
+    const badge = document.getElementById("resBadge");
+    badge.className = isApo ? "badge badge-apo" : "badge badge-gen";
+    badge.textContent = isApo ? "APOSTILLE CERTIFICATE" : "GENERAL ATTESTATION";
+    document.getElementById("resRefHeading").textContent = match.refNo;
+
+    const fields = isApo ? [
+      ["1. Country", match.country],
+      ["Public Document", match.docType],
+      ["2. Signed By", match.signedBy],
+      ["3. Capacity", match.capacity],
+      ["4. Seal / Stamp Of", match.authority],
+      ["5. Certified At", match.place],
+      ["6. Date of Issue", `${formatOrdinalDate(match.isoDate)} (${formatShortDate(match.isoDate)})`],
+      ["7. Certified By", match.by],
+      ["8. Apostille Number", match.refNo],
+      ["Document Tracking No.", match.docNo || "—"],
+      ["Approving Officer", match.officer]
+    ] : [
+      ["1. Country", match.country],
+      ["Public Document", match.docType],
+      ["2. Certified At", match.place],
+      ["3. Date of Issue", `${formatOrdinalDate(match.isoDate)} (${formatShortDate(match.isoDate)})`],
+      ["4. Certified By", match.by],
+      ["5. Attestation Number", match.refNo],
+      ["Document Tracking No.", match.docNo || "—"],
+      ["Approving Officer", match.officer]
+    ];
+
+    document.getElementById("resultMetadataGrid").innerHTML = fields.map(([k, v]) => `
+      <div class="result-item">
+        <span>${k}</span>
+        <strong>${v}</strong>
+      </div>
+    `).join("");
+  }
+
+  // Attached Document Modal
+  function openAttachedDocModal() {
+    const container = document.getElementById("docViewerContainer");
+    const dlAnchor = document.getElementById("docDownloadAnchor");
+    const doc = activeViewedRecord && activeViewedRecord.attachedDoc;
+
+    if (doc && doc.dataUrl) {
+      dlAnchor.href = doc.dataUrl;
+      dlAnchor.download = doc.name || `${activeViewedRecord.refNo}_Document`;
+      if (doc.type && doc.type.includes("pdf")) {
+        container.innerHTML = `<iframe src="${doc.dataUrl}" style="width:100%;height:420px;border:none;border-radius:6px;"></iframe>`;
+      } else {
+        container.innerHTML = `<img src="${doc.dataUrl}" style="max-width:100%;max-height:440px;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.12);" alt="Attached Document" />`;
+      }
+    } else {
+      // Built-in verified document preview fallback
+      const rec = activeViewedRecord || DEFAULT_RECORDS[0];
+      const sampleSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="360" viewBox="0 0 540 360">
+        <rect width="540" height="360" fill="#fffdf7" stroke="#cbd5e1" stroke-width="2"/>
+        <text x="270" y="42" text-anchor="middle" font-family="Times New Roman" font-size="18" font-weight="bold" fill="#111827">VERIFIED PUBLIC DOCUMENT RECORD</text>
+        <line x1="40" y1="56" x2="500" y2="56" stroke="#9ca3af"/>
+        <text x="45" y="92" font-family="Arial" font-size="13" fill="#374151">Certificate Reference: ${rec.refNo}</text>
+        <text x="45" y="120" font-family="Arial" font-size="13" fill="#374151">Document Category: ${rec.docType}</text>
+        <text x="45" y="148" font-family="Arial" font-size="13" fill="#374151">Issuing Authority: ${rec.authority}</text>
+        <text x="45" y="176" font-family="Arial" font-size="13" fill="#374151">Date Endorsed: ${formatShortDate(rec.isoDate)} at ${rec.place}</text>
+        <text x="45" y="204" font-family="Arial" font-size="13" fill="#374151">Document Number: ${rec.docNo}</text>
+        <rect x="45" y="235" width="450" height="80" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+        <text x="270" y="270" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold" fill="#065f46">AUTHENTICATED BY MINISTRY OF FOREIGN AFFAIRS PAKISTAN</text>
+        <text x="270" y="292" text-anchor="middle" font-family="Arial" font-size="12" fill="#047857">Signed electronically by ${rec.officer}</text>
+      </svg>`;
+      const dataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(sampleSvg);
+      dlAnchor.href = dataUrl;
+      dlAnchor.download = `${rec.refNo}_Verified_Record.svg`;
+      container.innerHTML = `<img src="${dataUrl}" style="max-width:100%;border-radius:6px;" alt="Verified Record" />`;
+    }
+    document.getElementById("docModal").classList.remove("hidden");
+  }
+
+  function closeDocModal() {
+    document.getElementById("docModal").classList.add("hidden");
+  }
+
+  // Staff Portal Authentication
+  function openStaffLogin() {
+    toggleDrawer(false);
+    const pwd = prompt("Enter Staff Portal Password:");
+    if (pwd === ADMIN_PASS) {
+      enterAdminMode();
+    } else if (pwd !== null) {
+      alert("Incorrect password.");
+    }
+  }
+
+  function enterAdminMode() {
+    hideAllViews();
+    document.getElementById("view-admin").classList.remove("hidden");
+    document.getElementById("inBaseUrl").value = getBaseUrl();
+    syncPreview();
+    renderLedger();
+  }
+
+  function logoutAdmin() {
+    history.replaceState(null, "", window.location.pathname);
+    navigatePublic("home");
+  }
+
+  function switchAdminTab(tab) {
+    document.getElementById("admin-tab-studio").classList.toggle("hidden", tab !== "studio");
+    document.getElementById("admin-tab-ledger").classList.toggle("hidden", tab !== "ledger");
+    document.getElementById("tabBtnStudio").classList.toggle("active", tab === "studio");
+    document.getElementById("tabBtnLedger").classList.toggle("active", tab === "ledger");
+    if (tab === "ledger") renderLedger();
+  }
+
+  // Studio Controls & Cut-Out Renderer
+  function getFormRecord() {
+    return {
+      type: document.getElementById("inType").value,
+      country: document.getElementById("inCountry").value.trim() || "Pakistan",
+      docType: document.getElementById("inDocType").value.trim() || "Personal Document",
+      signedBy: document.getElementById("inSignedBy").value.trim() || "NA",
+      capacity: document.getElementById("inCapacity").value.trim() || "Director",
+      authority: document.getElementById("inAuthority").value.trim() || "National Police Bureau",
+      place: document.getElementById("inPlace").value.trim() || "Islamabad, Pakistan",
+      isoDate: document.getElementById("inIsoDate").value || "2026-12-03",
+      by: document.getElementById("inBy").value.trim() || "Ministry of Foreign Affairs",
+      refNo: document.getElementById("inRefNo").value.trim() || "APO-LEKS-MHNJ-TSUO",
+      docNo: document.getElementById("inDocNo").value.trim() || "1563959",
+      applicant: document.getElementById("inApplicant").value.trim() || "Applicant",
+      officer: document.getElementById("inOfficer").value.trim() || "Muhammad Junaid Khalid",
+      sigMode: currentSigMode,
+      customSig: customSigDataUrl,
+      attachedDoc: currentUploadedDoc
+    };
+  }
+
+  function setSigPreset(mode) {
+    currentSigMode = mode;
+    if (mode === "JUNAID") document.getElementById("inOfficer").value = "Muhammad Junaid Khalid";
+    if (mode === "AFFAN") document.getElementById("inOfficer").value = "Affan Waheed";
+    syncPreview();
+  }
+
+  function handleSigUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      customSigDataUrl = reader.result;
+      currentSigMode = "CUSTOM";
+      syncPreview();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleDocUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      currentUploadedDoc = { name: file.name, type: file.type, dataUrl: reader.result };
+      document.getElementById("docUploadStatus").textContent = `Attached: ${file.name}`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function applyPreset(key) {
+    if (key === "APO_NPB") {
+      document.getElementById("inType").value = "APOSTILLE";
+      document.getElementById("inCountry").value = "Pakistan";
+      document.getElementById("inDocType").value = "Personal Document";
+      document.getElementById("inSignedBy").value = "NA";
+      document.getElementById("inCapacity").value = "Director";
+      document.getElementById("inAuthority").value = "National Police Bureau";
+      document.getElementById("inPlace").value = "Islamabad, Pakistan";
+      document.getElementById("inIsoDate").value = "2026-12-03";
+      document.getElementById("inBy").value = "Ministry of Foreign Affairs";
+      document.getElementById("inRefNo").value = "APO-LEKS-MHNJ-TSUO";
+      document.getElementById("inDocNo").value = "1563959";
+      document.getElementById("inOfficer").value = "Muhammad Junaid Khalid";
+      currentSigMode = "JUNAID";
+    } else if (key === "APO_KPK") {
+      document.getElementById("inType").value = "APOSTILLE";
+      document.getElementById("inCountry").value = "Pakistan";
+      document.getElementById("inDocType").value = "Personal Document";
+      document.getElementById("inSignedBy").value = "NA";
+      document.getElementById("inCapacity").value = "Incharge Police Sahulat Markaz (PSM) CCP, Peshawar";
+      document.getElementById("inAuthority").value = "KPK Police";
+      document.getElementById("inPlace").value = "Islamabad, Pakistan";
+      document.getElementById("inIsoDate").value = "2026-11-26";
+      document.getElementById("inBy").value = "Ministry of Foreign Affairs";
+      document.getElementById("inRefNo").value = "APO-LEKS-MHNJ-TSRT";
+      document.getElementById("inDocNo").value = "1463879";
+      document.getElementById("inOfficer").value = "Muhammad Junaid Khalid";
+      currentSigMode = "JUNAID";
+    } else if (key === "GEN_ISB") {
+      document.getElementById("inType").value = "GENERAL";
+      document.getElementById("inCountry").value = "Pakistan";
+      document.getElementById("inDocType").value = "Personal Document";
+      document.getElementById("inPlace").value = "Islamabad";
+      document.getElementById("inIsoDate").value = "2026-10-30";
+      document.getElementById("inBy").value = "Ministry of Foreign Affairs";
+      document.getElementById("inRefNo").value = "GEN-WHUC-UVIB-DTUZ";
+      document.getElementById("inDocNo").value = "1409833";
+      document.getElementById("inOfficer").value = "Muhammad Junaid Khalid";
+      currentSigMode = "JUNAID";
+    }
+    syncPreview();
+  }
+
+  function renderSignatureHtml(rec) {
+    if (rec.sigMode === "CUSTOM" && rec.customSig) {
+      return `<img src="${rec.customSig}" alt="Signature" />`;
+    }
+    return rec.sigMode === "AFFAN" ? SIG_AFFAN_SVG : SIG_JUNAID_SVG;
+  }
+
+  function buildWatermarkHtml() {
+    const row = "GOVTOFPAKISTAN GOVTOFPAKISTAN GOVTOFPAKISTAN GOVTOFPAKISTAN";
+    let html = "";
+    for (let i = 0; i < 28; i++) {
+      html += `<div class="wm-line">${row}</div>`;
+    }
+    return html;
+  }
+
+  function syncPreview() {
+    const rec = getFormRecord();
+    const isApo = rec.type === "APOSTILLE";
+    document.getElementById("apostilleOnlyFields").classList.toggle("hidden", !isApo);
+
+    const ordDate = formatOrdinalDate(rec.isoDate);
+    const shortDate = formatShortDate(rec.isoDate);
+    const sigHtml = renderSignatureHtml(rec);
+    const wmHtml = buildWatermarkHtml();
+
+    let cardHtml = "";
+    if (isApo) {
+      cardHtml = `
+        <div class="cutout-sheet">
+          <div class="cut-line-row"><span>&#9986;</span><div class="cut-line-dash"></div><span>&#9986;</span></div>
+          <div class="apo-outer-frame">
+            <table class="apo-border-table">
+              <tr>
+                <td class="apo-rosette-left"></td>
+                <td class="apo-rosette-top"></td>
+                <td class="apo-rosette-right"></td>
+              </tr>
+              <tr>
+                <td class="apo-rosette-left"></td>
+                <td style="padding:0;">
+                  <div class="apo-inner-box">
+                    <div class="watermark-layer">${wmHtml}</div>
+                    <div class="apo-content">
+                      <div class="apo-title-block">
+                        <div class="apo-title-main">APOSTILLE</div>
+                        <div class="apo-title-sub">(Convention de La Haye du 5 October 1961)</div>
+                      </div>
+                      <div class="apo-split-row">
+                        <div class="apo-split-left">
+                          <div>1 Country</div>
+                          <div class="apo-val">${rec.country}</div>
+                        </div>
+                        <div class="apo-split-right">
+                          <div>This Public Document</div>
+                          <div class="apo-val">${rec.docType}</div>
+                        </div>
+                      </div>
+                      <div class="apo-row">
+                        <div>2 has been signed by</div>
+                        <div class="apo-val">${rec.signedBy}</div>
+                      </div>
+                      <div class="apo-row">
+                        <div>3 acting in the capacity of</div>
+                        <div class="apo-val">${rec.capacity}</div>
+                      </div>
+                      <div class="apo-row">
+                        <div>4 bears the seal stamp of</div>
+                        <div class="apo-val">${rec.authority}</div>
+                      </div>
+                      <div class="apo-certified-bar">Certified</div>
+                      <div class="apo-inline-row"><span class="apo-inline-label">5 at</span><span class="apo-inline-val">${rec.place}</span></div>
+                      <div class="apo-inline-row"><span class="apo-inline-label">6 the</span><span class="apo-inline-val">${ordDate}</span></div>
+                      <div class="apo-inline-row"><span class="apo-inline-label">7 by</span><span class="apo-inline-val">${rec.by}</span></div>
+                      <div class="apo-inline-row"><span class="apo-inline-label">8 No</span><span class="apo-inline-val">${rec.refNo}</span></div>
+                      <div class="apo-bottom-grid">
+                        <div class="apo-cell-left">
+                          <div>Date: <strong>${shortDate}</strong></div>
+                          <div>Seal/Stamp</div>
+                        </div>
+                        <div class="apo-cell-qr">
+                          <div id="liveQrBox"></div>
+                        </div>
+                        <div class="apo-cell-sig">
+                          <div class="sig-box">${sigHtml}</div>
+                          <div class="sig-officer-name">${rec.officer}</div>
+                        </div>
+                      </div>
+                      <div class="apo-footer-note">
+                        This apostille is not intended for use in Pakistan. It solely confirms the authenticity of the signature, seal, or stamp on the attached Pakistan public document. Please note that it does not verify the authenticity of the underlying document.<br/>
+                        To verify this apostille, visit <strong>www.attestation.mofa.gov.pk</strong>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="apo-rosette-right"></td>
+              </tr>
+              <tr>
+                <td class="apo-rosette-left"></td>
+                <td class="apo-rosette-bottom"></td>
+                <td class="apo-rosette-right"></td>
+              </tr>
+            </table>
+          </div>
+          <div class="cut-line-row"><span>&#9986;</span><div class="cut-line-dash"></div><span>&#9986;</span></div>
+        </div>
+        <div class="instructions-box">
+          <h4>Instructions for Applicants:</h4>
+          <ol>
+            <li>Please take a printout of this <strong>Apostille Certificate</strong> and cut it along the dotted guides.</li>
+            <li>Please attach the Apostille Certificate to your original public document.</li>
+            <li>Please ensure the Apostille is attached to the correct document, matching this document number: <strong>${rec.docNo}</strong></li>
+            <li>This Apostille is valid only for the document it is issued for and must not be separated or reused.</li>
+            <li>This Certificate will always be available for download. Please log in to your user account and download/print it whenever required.</li>
+          </ol>
+        </div>
+      `;
+    } else {
+      cardHtml = `
+        <div class="cutout-sheet">
+          <div class="cut-line-row"><span>&#9986;</span><div class="cut-line-dash"></div><span>&#9986;</span></div>
+          <div class="gen-frame">
+            <div class="gen-banner">GENERAL ATTESTATION</div>
+            <div class="gen-body-wrap">
+              <div class="gen-side-text"><span>GOVTOFPAKISTAN</span><span>GOVTOFPAKISTAN</span><span>GOVTOFPAKISTAN</span></div>
+              <div class="gen-grid-box">
+                <svg class="gen-wave-bg" viewBox="0 0 300 220" preserveAspectRatio="none">
+                  <path d="M20,0 Q50,55 20,110 T20,220 M60,0 Q90,55 60,110 T60,220 M100,0 Q130,55 100,110 T100,220 M140,0 Q170,55 140,110 T140,220 M180,0 Q210,55 180,110 T180,220 M220,0 Q250,55 220,110 T220,220 M260,0 Q290,55 260,110 T260,220" fill="none" stroke="#9ca3af" stroke-width="5"/>
+                </svg>
+                <div class="gen-content">
+                  <div class="gen-top-3col">
+                    <div>1 Country <strong>${rec.country}</strong></div>
+                    <div><strong>This Public Document</strong><br/>${rec.docType}</div>
+                    <div>2 at<br/><strong>${rec.place}</strong></div>
+                  </div>
+                  <div class="gen-mid-split">
+                    <div class="gen-mid-left">
+                      <div>3 the <strong>${ordDate}</strong></div>
+                      <div>4 by <strong>${rec.by}</strong></div>
+                    </div>
+                    <div class="gen-mid-qr">
+                      <div id="liveQrBox"></div>
+                    </div>
+                  </div>
+                  <div class="apo-inline-row"><span style="width:100%;">5 No. <strong>${rec.refNo}</strong></span></div>
+                  <div class="apo-inline-row"><span style="width:100%;">Date: <strong>${shortDate}</strong></span></div>
+                  <div class="gen-bottom-2col">
+                    <div>
+                      <div><strong>COUNTERSIGNED ONLY</strong><br/>The Ministry of Foreign Affairs is not responsible for the contents of the document</div>
+                      <div><strong>Seal/Stamp</strong></div>
+                    </div>
+                    <div>
+                      <div class="sig-box">${sigHtml}</div>
+                      <div class="sig-officer-name">${rec.officer}</div>
+                    </div>
+                  </div>
+                  <div class="apo-footer-note">
+                    This General Attested document is not to be used in Pakistan and only confirms the authenticity of the signature, seal or stamp on the attached Pakistan public document, it does not confirm the authenticity of the underlying document.<br/>
+                    (To verify this General Attestation go to <strong>www.attestation.mofa.gov.pk/verify-general</strong>)
+                  </div>
+                </div>
+              </div>
+              <div class="gen-side-text"><span>GOVTOFPAKISTAN</span><span>GOVTOFPAKISTAN</span><span>GOVTOFPAKISTAN</span></div>
+            </div>
+            <div class="gen-bottom-wm">
+              <span>GOVTOFPAKISTAN</span><span>GOVTOFPAKISTAN</span><span>GOVTOFPAKISTAN</span><span>GOVTOFPAKISTAN</span>
+            </div>
+          </div>
+          <div class="cut-line-row"><span>&#9986;</span><div class="cut-line-dash"></div><span>&#9986;</span></div>
+        </div>
+        <div class="instructions-box">
+          <h4>Instructions for Applicants:</h4>
+          <ol>
+            <li>Please take a printout of this Attestation Certificate and cut it as indicated.</li>
+            <li>Please attach the Certificate to your original document.</li>
+            <li>Please ensure that the Certificate is attached to the relevant document, matching the same document number as indicated here: <strong>${rec.docNo}</strong></li>
+            <li>This Certificate will always be available for download. Please log in to your user account and download/print it whenever required.</li>
+          </ol>
+        </div>
+      `;
+    }
+
+    const target = document.getElementById("cutoutRenderTarget");
+    target.innerHTML = cardHtml;
+
+    if (isApo) {
+      target.querySelectorAll(".apo-rosette-top, .apo-rosette-bottom").forEach(el => {
+        el.style.backgroundImage = ROSETTE_H_SVG;
+      });
+      target.querySelectorAll(".apo-rosette-left, .apo-rosette-right").forEach(el => {
+        el.style.backgroundImage = ROSETTE_V_SVG;
+      });
+    }
+
+    const qrContainer = document.getElementById("liveQrBox");
+    if (qrContainer && typeof QRCode !== "undefined") {
+      new QRCode(qrContainer, {
+        text: buildQrUrl(rec),
+        width: 72,
+        height: 72,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  }
+
+  // Ledger & Exports
+  function saveCurrentRecord() {
+    const rec = getFormRecord();
+    const list = getRecords();
+    const idx = list.findIndex(item => item.refNo.toUpperCase() === rec.refNo.toUpperCase());
+    if (idx >= 0) {
+      list[idx] = rec;
+    } else {
+      list.unshift(rec);
+    }
+    saveRecords(list);
+    alert(`Saved ${rec.refNo} to the Issuance Ledger.`);
+    renderLedger();
+  }
+
+  function renderLedger() {
+    const q = (document.getElementById("ledgerSearch").value || "").toLowerCase();
+    const list = getRecords().filter(r =>
+      r.refNo.toLowerCase().includes(q) ||
+      (r.applicant || "").toLowerCase().includes(q)
+    );
+    const tbody = document.getElementById("ledgerTableBody");
+    tbody.innerHTML = list.map(r => `
+      <tr>
+        <td><strong>${r.refNo}</strong></td>
+        <td><span class="badge ${r.type === 'APOSTILLE' ? 'badge-apo' : 'badge-gen'}">${r.type}</span></td>
+        <td>${r.isoDate}</td>
+        <td>${r.applicant || "—"}</td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-secondary" style="padding:5px 9px;font-size:12px;" onclick="loadRecordIntoStudio('${r.refNo}')">Edit</button>
+          <button class="btn-secondary" style="padding:5px 9px;font-size:12px;" onclick="showVerificationResult('${r.refNo}','${r.isoDate}','${r.type}')">Public View</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function loadRecordIntoStudio(refNo) {
+    const rec = getRecords().find(r => r.refNo === refNo);
+    if (!rec) return;
+    document.getElementById("inType").value = rec.type;
+    document.getElementById("inCountry").value = rec.country;
+    document.getElementById("inDocType").value = rec.docType;
+    document.getElementById("inSignedBy").value = rec.signedBy || "NA";
+    document.getElementById("inCapacity").value = rec.capacity || "";
+    document.getElementById("inAuthority").value = rec.authority || "";
+    document.getElementById("inPlace").value = rec.place;
+    document.getElementById("inIsoDate").value = rec.isoDate;
+    document.getElementById("inBy").value = rec.by;
+    document.getElementById("inRefNo").value = rec.refNo;
+    document.getElementById("inDocNo").value = rec.docNo || "";
+    document.getElementById("inApplicant").value = rec.applicant || "";
+    document.getElementById("inOfficer").value = rec.officer || "";
+    currentSigMode = rec.sigMode || "JUNAID";
+    customSigDataUrl = rec.customSig || "";
+    currentUploadedDoc = rec.attachedDoc || null;
+    switchAdminTab("studio");
+    syncPreview();
+  }
+
+  function copyQrLink() {
+    const url = buildQrUrl(getFormRecord());
+    navigator.clipboard.writeText(url).then(() => {
+      alert("Copied QR Verification Link:
+" + url);
+    }).catch(() => {
+      prompt("Copy QR Verification Link:", url);
+    });
+  }
+
+  function triggerDownload(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function downloadCutoutHtml() {
+    const rec = getFormRecord();
+    const styles = document.querySelector("style").innerHTML;
+    const bodyHtml = document.getElementById("cutoutRenderTarget").innerHTML;
+    const standalone = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${rec.refNo} Cut-Out</title><style>${styles} body{background:#fff;display:flex;flex-direction:column;align-items:center;padding:20px;}</style></head><body>${bodyHtml}</body></html>`;
+    triggerDownload(`${rec.refNo}_CutOut.html`, standalone, "text/html");
+  }
+
+  function downloadCutoutPng() {
+    const rec = getFormRecord();
+    const el = document.getElementById("cutoutRenderTarget");
+    if (typeof html2canvas === "undefined") {
+      alert("PNG renderer still loading—please try again in a second.");
+      return;
+    }
+    html2canvas(el, { scale: 2, backgroundColor: "#ffffff" }).then(canvas => {
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = `${rec.refNo}_CutOut.png`;
+      a.click();
+    });
+  }
+
+  function downloadStandaloneVerificationPage() {
+    const rec = getFormRecord();
+    const docSection = rec.attachedDoc && rec.attachedDoc.dataUrl
+      ? (rec.attachedDoc.type && rec.attachedDoc.type.includes("pdf")
+          ? `<iframe src="${rec.attachedDoc.dataUrl}" style="width:100%;height:520px;border:1px solid #cbd5e1;border-radius:8px;"></iframe>`
+          : `<img src="${rec.attachedDoc.dataUrl}" style="max-width:100%;border-radius:8px;border:1px solid #cbd5e1;" />`)
+      : `<p style="color:#4b5563;font-size:13px;">Verified electronic endorsement issued by Ministry of Foreign Affairs, Government of Pakistan.</p>`;
+
+    const pageHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+      <title>MOFA Verification - ${rec.refNo}</title>
+      <style>body{font-family:Arial,sans-serif;background:#f3f6f4;margin:0;padding:16px;color:#111827;}
+      .wrap{max-width:780px;margin:0 auto;background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+      .hdr{background:#0a5429;color:#fff;padding:16px;border-radius:10px;margin-bottom:16px;}
+      .ok{background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;padding:12px;border-radius:8px;margin-bottom:16px;font-weight:bold;}
+      table{width:100%;border-collapse:collapse;margin-bottom:18px;font-size:14px;}
+      td{padding:9px;border-bottom:1px solid #e5e7eb;} td:first-child{color:#6b7280;width:38%;}</style></head>
+      <body><div class="wrap">
+      <div class="hdr"><strong>Ministry of Foreign Affairs — Government of Pakistan</strong><div style="font-size:12px;opacity:0.9;">Official Electronic Verification Record</div></div>
+      <div class="ok">&#9989; Matching Record Found — Valid ${rec.type} Certificate</div>
+      <table>
+        <tr><td>Certificate Number</td><td><strong>${rec.refNo}</strong></td></tr>
+        <tr><td>Country</td><td><strong>${rec.country}</strong></td></tr>
+        <tr><td>Public Document</td><td><strong>${rec.docType}</strong></td></tr>
+        <tr><td>Issuing Authority</td><td><strong>${rec.authority}</strong></td></tr>
+        <tr><td>Certified At</td><td><strong>${rec.place}</strong></td></tr>
+        <tr><td>Date of Issue</td><td><strong>${formatOrdinalDate(rec.isoDate)} (${formatShortDate(rec.isoDate)})</strong></td></tr>
+        <tr><td>Approving Officer</td><td><strong>${rec.officer}</strong></td></tr>
+      </table>
+      <h4 style="margin-bottom:10px;">Original Document Attached</h4>
+      ${docSection}
+      </div></body></html>`;
+    triggerDownload(`${rec.refNo}_Verification_Page.html`, pageHtml, "text/html");
+  }
+
+  function exportFullHostedPortal() {
+    const recordsJson = JSON.stringify(getRecords());
+    const baseUrlJson = JSON.stringify(getBaseUrl());
+    const docClone = document.documentElement.cloneNode(true);
+    const injectScript = document.createElement("script");
+    injectScript.textContent = `window.__BAKED_RECORDS__ = ${recordsJson}; window.__BAKED_BASEURL__ = ${baseUrlJson};`;
+    docClone.querySelector("head").insertBefore(injectScript, docClone.querySelector("head").firstChild);
+    const fullHtml = "<!DOCTYPE html>
+" + docClone.outerHTML;
+    triggerDownload("index.html", fullHtml, "text/html");
+  }
+
+  // Initial Routing on Load
+  function handleInitialRoute() {
+    const hash = window.location.hash || "";
+    if (hash.startsWith("#verify")) {
+      const qStr = hash.split("?")[1] || "";
+      const params = new URLSearchParams(qStr);
+      showVerificationResult(params.get("no"), params.get("date"), params.get("type"));
+    } else if (hash === "#admin") {
+      openStaffLogin();
+    } else {
+      navigatePublic("home");
+    }
+  }
+
+  window.addEventListener("hashchange", handleInitialRoute);
+  window.addEventListener("DOMContentLoaded", handleInitialRoute);
+</script>
+</body>
+</html>
